@@ -10,13 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:example/main.dart';
 
 void main() {
-  testWidgets('Shows SliverExpansibleCustom demo', (
+  testWidgets('Shows SliverExpansible demo', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const SliverExpansionExampleApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('SliverExpansibleCustom'), findsOneWidget);
+    expect(find.text('SliverExpansible'), findsOneWidget);
     expect(find.text('Section A'), findsOneWidget);
     expect(find.text('Section B'), findsOneWidget);
     expect(find.text('Section C'), findsOneWidget);
