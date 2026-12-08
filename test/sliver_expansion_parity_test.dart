@@ -3,9 +3,9 @@
 // while keeping the lazy nature of slivers.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sliver_expansion/sliver_expansion.dart';
 
 const Key _markerKey = Key('after-tile-marker');

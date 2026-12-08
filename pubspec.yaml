@@ -2,9 +2,9 @@ name: sliver_expansion
 description: Sliver expansion primitives for Flutter (SliverExpansible + SliverExpansionTile).
 version: 0.3.0
 
-homepage: https://github.com/vanvixi/sliver_expansible
-repository: https://github.com/vanvixi/sliver_expansible
-issue_tracker: https://github.com/vanvixi/sliver_expansible/issues
+homepage: https://github.com/iamv4g/sliver_expansible
+repository: https://github.com/iamv4g/sliver_expansible
+issue_tracker: https://github.com/iamv4g/sliver_expansible/issues
 
 environment:
   sdk: ^3.13.0
