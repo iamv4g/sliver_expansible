@@ -49,16 +49,12 @@ class _SliverShapeDecoratedClipper extends SingleChildRenderObjectWidget {
 
 class _RenderSliverShapeDecoratedClipper extends RenderProxySliver {
   _RenderSliverShapeDecoratedClipper({
-    required ShapeDecoration decoration,
-    required Clip clipBehavior,
-    required bool isPinned,
-    required double headerExtent,
-    required ImageConfiguration configuration,
-  })  : _decoration = decoration,
-        _clipBehavior = clipBehavior,
-        _isPinned = isPinned,
-        _headerExtent = headerExtent,
-        _configuration = configuration;
+    required this._decoration,
+    required this._clipBehavior,
+    required this._isPinned,
+    required this._headerExtent,
+    required this._configuration,
+  });
 
   ShapeDecoration get decoration => _decoration;
   ShapeDecoration _decoration;

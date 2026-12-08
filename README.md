@@ -19,8 +19,13 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  sliver_expansion: ^0.0.1
+  sliver_expansion: ^0.3.0
 ```
+
+Requirements: Flutter `>=3.47.0` (Dart `^3.13.0`). Starting with 0.3.0 this
+package is built on the standalone
+[`material_ui`](https://pub.dev/packages/material_ui) package instead of the
+deprecated `package:flutter/material.dart`.
 
 Import:
 
@@ -110,6 +115,11 @@ See the runnable app in `example/` for a more complete demo.
 ## Notes
 
 - `SliverExpansionTile` follows `ExpansionTileThemeData` (Material theming).
+- `SliverExpansionTile` reads its theme from `package:material_ui`. If your app
+  still builds its `MaterialApp`/`Theme` with `package:flutter/material.dart`,
+  migrate it with `dart fix --apply --code=migrate_design_widgets` (see the
+  [material_ui migration guide](https://pub.dev/packages/material_ui#migrating-existing-code-to-this-package)),
+  otherwise the tile falls back to the default theme instead of yours.
 - Technical limitation: to support lazy building with
   `SliverExpansionTile.builder()`, the expand/collapse animation can’t exactly
   match `ExpansionTile` (current limitation of sliver rendering).
