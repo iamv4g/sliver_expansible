@@ -9,6 +9,23 @@
   `package:material_ui`. Apps still using `package:flutter/material.dart` should
   migrate with `dart fix --apply --code=migrate_design_widgets`.
 
+## 0.2.1
+
+- Fix: scroll offset corrections requested by a lazy body sliver (e.g.
+  `SliverList` re-estimating its extent) are now propagated to the viewport
+  instead of being swallowed, preventing scroll position corruption.
+- Fix: `SliverExpansionTile` no longer leaks a `CurvedAnimation` on every
+  rebuild when using eager `children`.
+- Fix: changing `SliverExpansible.bodyRevealMode` on an existing widget now
+  correctly creates/disposes the internal reveal animation.
+- Improvement: when fully expanded, the body sliver geometry is passed
+  through unchanged (preserves `maxPaintExtent`, `paintOrigin`,
+  `hasVisualOverflow`, and avoids a redundant second layout and clip per
+  frame).
+- Improvement: Android semantics parity with `ExpansionTile` — the live
+  region announcing expansion state changes is excluded from accessibility
+  focus traversal (`AccessibilityFocusBlockType.blockNode`).
+
 ## 0.2.0
 
 - Fix Gif demo url not show in pub.dev

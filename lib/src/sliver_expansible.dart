@@ -356,6 +356,19 @@ class _SliverExpansibleState extends State<SliverExpansible>
     final oldCurve = oldWidget.animationStyle?.curve ?? _kDefaultCurve;
     final oldReverseCurve = oldWidget.animationStyle?.reverseCurve;
 
+    if (widget.bodyRevealMode != oldWidget.bodyRevealMode) {
+      if (widget.bodyRevealMode ==
+          SliverExpansibleBodyRevealMode.sliverClipReveal) {
+        _mainAxisFactor ??= CurvedAnimation(
+          parent: _animationController.drive(Tween<double>(begin: 0, end: 1)),
+          curve: _curve,
+          reverseCurve: _reverseCurve,
+        );
+      } else {
+        _mainAxisFactor?.dispose();
+        _mainAxisFactor = null;
+      }
+    }
     if (_curve != oldCurve) {
       _mainAxisFactor?.curve = _curve;
     }
@@ -578,6 +591,25 @@ class _RenderSliverExpansibleBody extends RenderProxySliver
     child!.layout(constraints, parentUsesSize: true);
 
     final fullGeometry = child!.geometry!;
+
+    // A child (typically a lazy SliverList whose scroll extent estimate
+    // changed) may request a scroll offset correction. The correction must be
+    // propagated so the viewport can adjust and re-run layout; swallowing it
+    // would corrupt the scroll position.
+    if (fullGeometry.scrollOffsetCorrection != null) {
+      geometry = SliverGeometry(
+        scrollOffsetCorrection: fullGeometry.scrollOffsetCorrection,
+      );
+      return;
+    }
+
+    if (f == 1.0) {
+      // Fully expanded: act as a transparent proxy so the child's geometry
+      // (maxPaintExtent, paintOrigin, hasVisualOverflow...) is preserved.
+      geometry = fullGeometry;
+      return;
+    }
+
     final revealedScrollExtent = fullGeometry.scrollExtent * f;
 
     final paintExtent = calculatePaintOffset(
@@ -602,6 +634,11 @@ class _RenderSliverExpansibleBody extends RenderProxySliver
         desiredConstraints.remainingCacheExtent !=
             constraints.remainingCacheExtent) {
       child!.layout(desiredConstraints, parentUsesSize: true);
+      final correction = child!.geometry!.scrollOffsetCorrection;
+      if (correction != null) {
+        geometry = SliverGeometry(scrollOffsetCorrection: correction);
+        return;
+      }
     }
 
     final cacheExtent = calculateCacheOffset(
@@ -619,7 +656,7 @@ class _RenderSliverExpansibleBody extends RenderProxySliver
       maxPaintExtent: revealedScrollExtent,
       cacheExtent: cacheExtent,
       hitTestExtent: paintExtent,
-      hasVisualOverflow: f < 1.0,
+      hasVisualOverflow: child!.geometry!.hasVisualOverflow || f < 1.0,
     );
   }
 
@@ -637,6 +674,12 @@ class _RenderSliverExpansibleBody extends RenderProxySliver
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child == null || geometry == null || !geometry!.visible) return;
+
+    if (_factor.value >= 1.0) {
+      // Fully expanded: no reveal clip is needed, paint the child as-is.
+      context.paintChild(child!, offset);
+      return;
+    }
 
     final axis = constraints.axis;
     final clipSize = axis == Axis.vertical
