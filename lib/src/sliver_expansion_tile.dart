@@ -447,6 +447,7 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
 
   late ExpansionTileThemeData _expansionTileTheme;
   late SliverExpansibleController _tileController;
+  CurvedAnimation? _heightFactor;
   double _headerExtent = 0.0;
   Timer? _timer;
   late Curve _curve;
@@ -527,6 +528,7 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
     if (widget.controller == null) {
       _tileController.dispose();
     }
+    _heightFactor?.dispose();
     _timer?.cancel();
     _timer = null;
     super.dispose();
@@ -805,8 +807,12 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
 
     if (defaultTargetPlatform == TargetPlatform.android) {
       return Semantics(
+        // Live region used to announce state changes (e.g., "expanded" or
+        // "collapsed") without taking focus. blockNode prevents this node
+        // from being part of the focus traversal.
         label: semanticsHint,
         liveRegion: true,
+        accessibilityFocusBlockType: AccessibilityFocusBlockType.blockNode,
         child: Semantics(
           hint: semanticsHint,
           onTapHint: onTapHint,
@@ -918,13 +924,29 @@ class _SliverExpansionTileState extends State<SliverExpansionTile> {
     return body;
   }
 
+  // Reuses a single CurvedAnimation across builds, mirroring the height
+  // factor that Expansible holds in its state. Recreating one per build would
+  // leak listeners on the underlying animation controller.
+  CurvedAnimation _heightFactorFor(Animation<double> animation) {
+    CurvedAnimation? heightFactor = _heightFactor;
+    if (heightFactor == null || heightFactor.parent != animation) {
+      heightFactor?.dispose();
+      heightFactor = _heightFactor = CurvedAnimation(
+        parent: animation,
+        curve: _curve,
+        reverseCurve: _reverseCurve,
+      );
+    } else {
+      heightFactor
+        ..curve = _curve
+        ..reverseCurve = _reverseCurve;
+    }
+    return heightFactor;
+  }
+
   // ExpansionTile-like box reveal for eager `children`.
   Widget _buildBody(BuildContext context, Animation<double> animation) {
-    final CurvedAnimation heightFactor = CurvedAnimation(
-      parent: animation,
-      curve: _curve,
-      reverseCurve: _reverseCurve,
-    );
+    final CurvedAnimation heightFactor = _heightFactorFor(animation);
 
     return AnimatedBuilder(
       animation: animation,
