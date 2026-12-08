@@ -482,8 +482,7 @@ class _SliverExpansibleBody extends SingleChildRenderObjectWidget {
 
 class _RenderSliverExpansibleBody extends RenderProxySliver
     with RenderSliverHelpers {
-  _RenderSliverExpansibleBody({required Animation<double> factor})
-      : _factor = factor {
+  _RenderSliverExpansibleBody({required this._factor}) {
     _wasOffstage = _isOffstage;
     _factor.addListener(_handleFactorChanged);
   }
